@@ -3,6 +3,7 @@ import { DocsThemeConfig, useConfig } from 'nextra-theme-docs'
 import { useRouter } from 'next/router'
 import Image from 'next/image'
 import Vimeo from './components/Vimeo'
+import CookieSettingsButton from './components/CookieSettingsButton'
 
 const SITE_URL = 'https://www.intprofy.co.jp'
 const DEFAULT_DESCRIPTION =
@@ -18,7 +19,12 @@ const config: DocsThemeConfig = {
   },
   docsRepositoryBase: 'https://github.com/kvaluation/intprofy-website',
   footer: {
-    text: 'Copyright Intprofy Corp. ©',
+    text: (
+      <span>
+        Copyright Intprofy Corp. ©
+        <CookieSettingsButton />
+      </span>
+    ),
   },
   // Nextra デフォルトの head（"Nextra: the next docs builder" の description や
   // @shuding_ の twitter タグ）を上書きして消す。description/OGP は useNextSeoProps 側で出す。
