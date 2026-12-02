@@ -1,0 +1,192 @@
+---
+title: "無断学習の定義と、無断学習の禁止を実現する方法"  
+shortTitle: "無断学習の定義と禁止"  
+date: "2026-12-02"  
+tags: ["生成AI", "著作権", "無断学習禁止"]  
+---
+
+# 無断学習の定義と、無断学習の禁止を実現する方法
+
+2026年12月2日  
+鈴木健治  
+
+この記事は「無断学習どんどん禁止 Advent Calendar 2026」参加記事です。  
+https://adventar.org/calendars/12899  
+公表日が1日遅れました。  
+
+> 生成AI利用について
+>
+> 表の作成と事実確認に際して、Web検索、PDF等の記載の抽出と整理、私の指示に応じた表の更新等に有料契約のClaude (Cowork, desktop) を使用しました。文章は100%人間製です。公開部分の表はすべて私が内容確認しております。
+>
+> Webサイトにアップするための本体以外のファイルの編集とサーバーへの送信処理はClaude Codeが行いました。
+
+
+## 1. 無断学習とは
+### 無断学習の定義
+無断学習とは、生成AIに出力させるために他者の表現を機械的に参照する情報処理のうち、参照した事実や出典を明示せず、または参照することの許諾を得ないで行う情報処理をいう。  
+
+新技術を経済社会が受容する通常の範囲を超えた生成AIの利用に対して、創作物や価値ある情報を一方的に利用された人たちが求めたのは「無断学習の禁止」だった。  
+
+禁止が求められた無断学習には、３つの類型がある。第１に、生成AIモデルを構築するための学習である。  
+第２に、生成AIユーザーが追加的に参照させるための入力や、生成AIモデルのパラメーターに働きかけるLoRAの作成および利用である。  
+第３に、生成AIユーザーの問いに応答するために、Webページ等をサーチし、スクレイピングするなどのRAG (検索拡張生成、Retrieval-Augmented Generation)である。本稿では、チャットで参照として入力する利用法もRAGの一態様とする。  
+
+このように、無断学習は、第１にモデル生成、第２に追加学習、第３にRAGが該当する。これらの学習のほとんどが無断であり、許諾を受けた学習は少数にとどまる。生成AIモデルには、LLMと、潜在拡散モデルと、強化学習と、これらの結合を含む。無断学習の類型は、第１と第２、第２と第３など、第１から第３の二以上に該当することがある。  
+
+### 無断の用例
+著作権法は、「同意」「許諾」「承諾」という語を使っているが、「無断」は使われていない。「無断」は、次のような法令で使用例はあるが、少ない。  
+精神保健及び精神障害者福祉に関する法律第39条は、「精神科病院の管理者は、入院中の者で自身を傷つけ又は他人に害を及ぼすおそれのあるものが無断で退去しその行方が不明になつたときは、所轄の警察署長に（一定の）事項を通知してその探索を求めなければならない」と規定している。  
+道路交通法第71条5号の2は、運転者の遵守事項として「自動車又は原動機付自転車を離れるときは、その車両の装置に応じ、その車両が他人に無断で運転されることがないようにするため必要な措置を講ずること」を掲げている。  
+
+これら無断は、管理を離れて行われる行為で、かつ、直接または間接に他人に害を及ぼす可能性がある行為の性質である。  
+
+日常的には「無断駐車」は事前の承認や許諾のない、多くは対価も支払わない土地利用である。「トイレ利用時には店員にお声かけください」とはり紙があるのに声を掛けず利用する行為は店舗設備の無断利用である。  
+
+辞書では、大辞林は「無断」について「相手に断らないこと。承諾や許可を得ないこと。「―で借用する」 「―外泊」」としている。類語は「無届け」である。  
+
+「相手に断らないこと」は、声を掛けない(without asking)、知らせない(without notice)、予告しない(without telling anyone)など、承諾や許諾の手前の行為を指すと解される。「無断欠席」を避けるために必要なのは事前予告である。予告が無いことは、「相手に断らない」ことで、承諾の手前の行為であり、無断は、この手前の行為（の性質）を含む。和語としては、おそらく、無断とは「断りが無いこと」なのだろう。  
+
+学習についての「無断」も、承認や許諾の手前の「知らせずに」利用することの禁止が要請されている。  
+著作権法では、承諾を得ない著作物の利用で許容される行為は出典を明示する引用だが、AI学習では学習したことの出典表示もされない。  
+これら、声を掛けない、知らせない、予告しない、出典を表示しないことを含めて、本稿では「明示しない」という。  
+
+このように、無断学習禁止の無断には、明示しない類型と、許諾等を受けていない類型の２類型がある。法令での「無断」は、管理者の管理を離れることで「他人に害を及ぼす」可能性が想定されている。無断で他人の車が運転される違法性の前に、「他人に害を及ぼす」可能性との関係で無断が非難される構図であり、明示が無い場合にも、許諾等が無い場合にも妥当する。  
+
+無断学習が他人に害を及ぼす可能性としては、偽造、詐欺、ディープフェイク、なりすまし、詐称、個人情報等を取得する攻撃などがあり、日本でも、ディープフェイク対策等として、公職選挙法第142条の5が新設され、人工知能関連技術を利用して作成・改変した画像や映像について、人工知能関連技術を利用した旨の表示義務が導入された(2027年3月から)。  
+
+### 無断学習の情報源
+無断学習のための情報入手先は、Wikipedia、YouTube、新聞社や通信社のWebサイト、写真やイラストのストックサイト、企業や個人のWebサイトなどのスクレイピング先と、新刊や中古の書籍・雑誌などのスキャン対象とがある。  
+写真やイラストについては、それら画像とその説明文のセットで画像の内容を言葉の体系に関連させる学習が行われるため、説明文が無い場合には人間が説明文を入力することも行われた。  
+また、インターネットに散在する画像のURLと、文字によるタグや説明文のセットを大規模に紹介したり、LoRAを配信したりするサイトがある（表1）。  
+
+<details>  
+<summary>表1　写真・イラスト系の無断学習の情報源（データセット）</summary>  
+
+| 名称 | 主URL | 参考URL | 区分 | 使用が判明した主体（訴訟・報道等） | 段階 | 運営者（国） |
+|---|---|---|---|---|---|---|
+| Common Crawl | [リンク](https://commoncrawl.org/) | [リンク](https://www.dataprovenance.org/) | 画像・テキスト | LAION、大規模言語モデル全般 | ウェブクロール | Common Crawl（米国、非営利） |
+| Hugging Face（ダウンロードの提供元） | [リンク](https://huggingface.co/docs/hub/datasets-download-stats) | [リンク](https://huggingface.co/docs/hub/publisher-analytics) | 画像・テキスト・音声 |  | モデル・データセットの置き場 | Hugging Face（米国・フランス） |
+| LAION-5B | [リンク](https://laion.ai/blog/laion-5b/) | [リンク](https://wired.jp/article/ai-tools-are-secretly-training-on-real-childrens-faces/) | 画像 | Stable Diffusion;<br />Midjourneyが学習に使ったと訴訟で主張されている（Andersen事件） | データセット（画像と説明文のリンク集） | LAION e.V.（ドイツ、非営利） |
+| Re-LAION-5B | [リンク](https://laion.ai/blog/relaion-5b/) | [リンク](https://gigazine.net/gsc_news/en/20240902-re-laion-5b) | 画像 | ― | データセット | LAION e.V.（ドイツ） |
+| LAION-Aesthetics（美的スコアのサブセット） | [リンク](https://laion.ai/blog/laion-aesthetics/) | [リンク](https://arxiv.org/html/2601.09896v1) | 画像 | Stable Diffusion V1（LAIONが5以上のサブセットで学習したと明記） | データセット | LAION e.V.（ドイツ） |
+| LAION-Aesthetics等についての説明URL（追加） | [リンク](https://eordano.github.io/bookmarks/ef208d86-584e-4070-83b4-a328ed8500ba/archive) | [リンク](https://gigazine.net/news/20220831-exploring-stable-diffusions/) |  |  |  |  |
+| LAION-400M |  | [リンク](https://exhibitai.info/cases/anderson-v-stability-ai/) | 画像 | Midjourneyが学習に使ったと訴訟で主張されている（Andersen事件） | データセット | LAION e.V.（ドイツ） |
+| img2dataset | [リンク](https://github.com/rom1504/img2dataset) | [リンク](https://laion.ai/faq/) | 画像 | LAIONのFAQ 01は、img2datasetの利用を推奨している | ダウンロードツール | LAION開発者の一人（Romain Beaumont）が開発 |
+| DataComp（xLarge） | [リンク](https://laion.ai/blog/datacomp/) | [リンク](https://exhibitai.info/cases/anderson-v-stability-ai/) | 画像 |  | データセット | 研究者コンソーシアム |
+| Danbooru | [リンク](https://en.wikipedia.org/wiki/Danbooru) | [リンク](https://gigazine.net/gsc_news/en/20221005-novelai-danbooru) | 画像 | NovelAI Diffusion、Waifu Diffusionなど | 画像掲示板（booru系） | Evazion（利用者名。2019年12月に創設者 Albert Yi から運営を引き継いだ。国は不明） |
+| Danbooru2021（Gwern） | [リンク](https://gwern.net/danbooru2021) |  | 画像 | アニメ調の画像生成モデル全般 | データセット | Gwern Branwen（米国） |
+| Danbooru2023（nyanko7） | [リンク](https://huggingface.co/datasets/nyanko7/danbooru2023) | [リンク](https://huggingface.co/datasets/nyanko7/danbooru2023/discussions/3) | 画像 | Hugging Face上で学習元として宣言したモデルは7件（nyaflow-xl-alpha、Illustrious派生、画風埋め込みモデル等） | データセット | Hugging Face上の個人アカウント |
+| Danbooru2024-sfw（deepghs） | [リンク](https://huggingface.co/datasets/deepghs/danbooru2024-sfw/blob/main/README.md?code=true) |  | 画像 | 不明 | データセット | Hugging Face上の団体アカウント |
+| Danbooru2026（nyanko-devs） | [リンク](https://huggingface.co/datasets/nyanko-devs/danbooru2026) |  | 画像 | 学習元として宣言したモデルは0件。利用するSpaceは1件（danbooru-mirror） | データセット | Hugging Face上の団体アカウント |
+| Danbooruwildcards（X779） | [リンク](https://huggingface.co/datasets/X779/Danbooruwildcards) |  | テキスト（画像生成用） | 不明 | プロンプト集 | Hugging Face上の個人アカウント |
+| curated-danbooru-2026（aipracticecafe） | [リンク](https://huggingface.co/datasets/aipracticecafe/curated-danbooru-2026) |  | 画像 | 不明 | データセット | Hugging Face上のアカウント |
+| danbooru-1024-eq-captioned（quarterturn） | [リンク](https://huggingface.co/datasets/quarterturn/danbooru-1024-eq-captioned) |  | 画像 | 不明 | データセット | Hugging Face上の個人アカウント |
+| 自動タグ付けモデル（WD Tagger系） | [リンク](https://huggingface.co/SmilingWolf/wd-eva02-large-tagger-v3) | [リンク](https://github.com/picobyte/stable-diffusion-webui-wd14-tagger/blob/master/README.md) | 画像 | LoRAなどの追加学習 | タグ付けモデル | Hugging Face上の個人ほか |
+| sd-scripts（kohya-ss） | [リンク](https://github.com/kohya-ss/sd-scripts) |  | 画像 | LoRAの作成者 | LoRA等の学習ツール | 個人（日本） |
+| Civitai | [リンク](https://civitai.com/) | [リンク](https://innovatopia.jp/ai/ai-news/55742/) | 画像 | Stable Diffusion系の利用者 | モデル・LoRA配布 | Civitai（米国） |
+| Tensor.art | [リンク](https://tensor.art/) |  | 画像 | Stable Diffusion系の利用者 | モデル・LoRA配布、生成サービス | 不明 |
+| SeaArt | [リンク](https://www.seaart.ai/ja) |  | 画像 | Stable Diffusion系の利用者 | モデル・LoRA配布、生成サービス | 不明 |
+| LiblibAI | [リンク](https://www.liblib.art/) |  | 画像 | Stable Diffusion系の利用者 | モデル・LoRA配布、生成サービス | 中国 |
+| PixAI | [リンク](https://pixai.art/ja) |  | 画像 | Stable Diffusion系の利用者 | モデル・LoRA配布、生成サービス | 不明 |
+| AI Horde（CivitaiのLoRA連携） | [リンク](https://dbzer0.com/blog/the-ai-horde-now-seamlessly-provides-all-civitai-loras/) |  | 画像 | ― | 分散生成ネットワーク | 有志 |
+| CivArchive（civitaiarchive.com） | [リンク](https://civitaiarchive.com/) |  | 画像 | ― | モデル・LoRAのアーカイブ | 不明（コミュニティ主導と記載） |
+| Books3（The Pileの一部） | [リンク](https://eleuther.ai/) | [リンク](https://gigazine.net/news/20230929-books3-ai-training-meta-copyright-infringement/) | テキスト | 複数の言語モデル（訴訟で主張） | データセット（書籍） | 有志（The Pileに収録） |
+| LibGen・Pirate Library Mirror | [リンク](https://shadowlibraries.github.io/DirectDownloads/libgen/) | [リンク](https://pearlcohen.com/federal-court-approves-1-5-billion-anthropic-copyright-settlement-largest-in-history) | テキスト | Anthropic（Bartz事件。LibGen・PiLiMiからの取得が裁判所の命令に事実として記載され、和解）、Meta（Kadrey事件。LibGenから約80.6TBの取得を原告が主張し、Meta側も取得を認めたと報道）、OpenAI（Books1・2。2018年に社員がLibGenから取得したことは争いがないと裁判所が記載）、NVIDIA（Nazemian事件の修正訴状でLibGenなどからの取得を主張したと報道。NVIDIAは争う） | 影の図書館（海賊版の書籍・論文）。PiLiMiはZ-Libraryの複製 | 匿名の運営者（国は不明）。PiLiMiはAnna's Archiveの旧称 |
+| Anna's Archive | [リンク](https://annas-archive.gl/) | [リンク](https://finance.biggo.com/news/00b9c3b1-01b1-4138-9f55-2aa8338b9a8c) | テキスト | Meta（Kadrey事件。Anna's Archiveから約35.7TBの取得を原告が主張）、NVIDIA（Nazemian事件の修正訴状で、Anna's Archiveに接触し利用の承認を得たと主張。NVIDIAは接触は侵害の証明にならないと争う）、 DeepSeek（DeepSeek-VL論文で、Anna's Archiveの電子書籍を整えて使ったと記載） | 影の図書館の集約（メタ検索・トレントの配布） | 匿名の運営者（国は不明）。旧称Pirate Library Mirror。2022年秋に開始 |
+| Weights.gg | [リンク](https://aidirectory.com/news/weights-gg-shuts-down-coreweave-weights-and-biases-acquisition-clarification) | [リンク](https://letsdatascience.com/news/openai-acquires-weightsgg-voice-cloning-team-and-ip-7dc502ef) | 音声 | ― | 音声モデル共有サービス | Weights（米国） |
+
+</details>  
+
+## 2. 無断学習の禁止とその実現方法
+無断学習の禁止には、禁止を表明するものから、著作物の技術的保護手段に相当する具体的な遮断まである。意思表示を要せずに学習を禁止し、対価による許諾も想定しない無断学習禁止から、学習したことや生成AIを利用したことの表示義務を求めることによる無断学習禁止まで、幅広い。  
+　大まかには、無断学習を禁止するための態様として、声明や契約などの人間可読型の表明と、robots.txtなどの機械可読型の表明と、生成AI事業者や生成利用者の表示義務や開示義務とする透明性要件とがある。さらに、人間と機械の両方が読めるウォーターマーク、署名や学習阻害処理を無断学習されたくない表現に埋め込むことも行われている。  
+ 生成AI構築のための学習や生成AIの利用についての拒絶を表明した声明等について、記憶にあるものを表2に整理した。  
+
+<details>  
+<summary>表2　閣僚声明や業界団体・有志による声明</summary>  
+
+| 年月日 | 発信者 | 主URL | 参考URL | 区分 | 発信者の種類 | 国・地域 |
+|---|---|---|---|---|---|---|
+| 2023-05-17 | 日本新聞協会 | [リンク](https://www.pressnet.or.jp/statement/20230517.pdf) |  | 報道 | 業界団体 | 日本 |
+| 2023-07-18 | Authors Guild（全米作家組合）と作家・支持者1万5,000人超 | [リンク](https://authorsguild.org/news/thousands-sign-authors-guild-letter-calling-on-ai-industry-leaders-to-protect-writers/) |  | 書籍 | 業界団体・多数の個人 | 米国 |
+| 2023-07-24 | 日本音楽著作権協会（JASRAC） | [リンク](https://www.jasrac.or.jp/release/23/07_3.html) |  | 音楽 | 業界団体 | 日本 |
+| 2023-08-23 | 日本写真家協会（JPS） | [リンク](https://www.jps.gr.jp/about-generated-ai-images/) |  | 写真 | 業界団体 | 日本 |
+| 2023-08-17 | 日本雑誌協会、日本写真著作権協会、日本書籍出版協会、日本新聞協会 | [リンク](https://www.jbpa.or.jp/pdf/documents/AIseimei20230817.pdf) |  | 出版・報道・写真 | 業界団体 | 日本 |
+| 2023-09-07 | G7デジタル・技術担当閣僚（議長国：日本、総務省） | [リンク](https://www.soumu.go.jp/menu_news/s-news/01tsushin06_02000277.html) |  | AI全般 | 政府 | 国際（G7） |
+| 2023-10-14 | 日本SF作家クラブ | [リンク](https://sfwj.jp/news/statement-on-current-generative-ai-technologies-japanese-edition/) |  | SF小説 | 業界団体 | 日本 |
+| 2023-11-03 | 日本脚本家連盟、日本シナリオ作家協会 | [リンク](https://mitte-x-img.istsw.jp/scenario/file/kyodoseimei20231103.pdf) |  | 脚本 | 業界団体 | 日本 |
+| 2024-03-13 | 欧州の創作者・権利者18団体（IFPI、CISAC、GESAC、FIAPF、News Media Europeほか） | [リンク](https://www.ifpi.org/eu-ai-act/) |  | 音楽・出版・報道・映像ほか | 業界団体 | 欧州 |
+| 2024-07-17 | 日本新聞協会 | [リンク](https://www.pressnet.or.jp/statement/ai/240717_15523.html) |  | 報道 | 業界団体 | 日本 |
+| 2024-10-15 | NOMORE無断生成AIの会（声優有志26人） | [リンク](https://x.com/NOMORE__MUDAN) | [リンク](https://www.inside-games.jp/article/2024/10/16/160479.html) | 声優 | 多数の個人 | 日本 |
+| 2024-10-22 | AI学習に関する声明（Ed Newton-Rexの呼びかけ、署名50,544人（2026-12-02時点）） | [リンク](https://www.aitrainingstatement.org/) | [リンク](https://gadget.phileweb.com/post-87157/) | 音楽・美術・文学・映画ほか | 多数の個人・業界団体 | 国際 |
+| 2024-10-18 | Xの利用者多数 |  | [リンク](https://www.watch.impress.co.jp/docs/news/1632728.html) | SNS全般 | 多数の個人 | 日本・各国 |
+| 2024-11-13 | 日本俳優連合、日本芸能マネージメント事業者協会、日本声優事業社協議会 | [リンク](https://nippairen.com/wp-content/uploads/2024/11/25d2c1a91dc0a1c23acc1f17ee068af4.pdf) |  | 声優・俳優 | 業界団体 | 日本 |
+| 2025-02-25 | News Media Association（英国の新聞業界団体）と英国の新聞各紙 | [リンク](https://newsmediauk.org/make-it-fair/) | [リンク](https://pressgazette.co.uk/news/news-titles-from-guardian-to-daily-mail-unite-in-opposition-to-ai-copyright-grab/) | 報道 | 業界団体・新聞社等 | 英国 |
+| 2025-06-04 | 日本新聞協会 | [リンク](https://www.pressnet.or.jp/statement/ai/250604_15900.html) |  | 報道 | 業界団体 | 日本 |
+| 2025-10-27 | コンテンツ海外流通促進機構（CODA） | [リンク](https://coda-cj.jp/news/2577/) |  | アニメ・映像・出版・放送 | 業界団体 | 日本 |
+| 2025-10-31 | 日本動画協会、日本漫画家協会、出版社17社（講談社、小学館、KADOKAWAほか） | [リンク](https://www.kodansha.co.jp/notices/672) |  | アニメ・漫画・出版 | 業界団体・企業 | 日本 |
+| 2025-10-31 | 集英社 | [リンク](https://www.shueisha.co.jp/wp-content/uploads/2025/10/shueisha20251031.pdf) |  | 出版 | 企業 | 日本 |
+| 2026-04-20 | 日本新聞協会 | [リンク](https://www.pressnet.or.jp/statement/copyright/260420_16248.html) |  | 報道 | 業界団体 | 日本 |
+| 2026-05-27 | コンテンツ海外流通促進機構（CODA） | [リンク](https://coda-cj.jp/news/2770/) |  | アニメ・映像・出版・放送 | 業界団体 | 日本 |
+| 2026-09-11 | フィールズ賞受賞者28人 | [リンク](https://mathandai.org/) | [リンク](https://www.nikkei.com/article/DGXZQOSG120C30S6A910C2000000/) | 数学 | 多数の研究者 | 国際 |
+| 2026-10-15 | 日本俳優連合 | [リンク](https://www.nippairen.com/wp-content/uploads/2026/10/4822a6ac69f21b4538064352be62abab.pdf) | [リンク](https://www.nippairen.com/about/jau_guideline.html) | 声優・俳優 | 業界団体 | 日本 |
+
+</details>  
+
+無断学習を根絶する最も確実な方法である生成AIの利用禁止も、ストックサイト、イラスト投稿・販売、ファン交流、応募型の表彰などに広がった。この一覧を表3に整理した。  
+
+<details>  
+<summary>表3　生成AIの生成物の投稿・応募の禁止等</summary>  
+
+| 事業者・団体 | 主URL | 参考URL | ポイント | 区分 | 国 |
+|---|---|---|---|---|---|
+| Getty Images・iStock | [リンク](https://gigazine.net/news/20220922-copyright-issues-getty-images-bans-ai-generated-artwork/) | [リンク](https://thecascadehub.com/selling-ai-generated-stock-images-2026/) | AI生成画像のアップロードと販売を禁止し、過去の投稿も削除（2022-09）<br />著作権: CEOが、AIで生成した画像の著作権に懸念があると述べた（報道） | ストックフォト | 米国 |
+| Unsplash | [リンク](https://www.diyphotography.net/stock-photography-sites-shut-down-ai-images-as-getty-and-unsplash-implement-outright-bans/) | [リンク](https://gigazine.net/news/20210331-unsplash-getty-images/) | AI生成画像の投稿を禁止。人が作る3Dレンダーや編集ツールは対象外（2022-09） | ストックフォト | カナダ（2021年からGetty Images傘下） |
+| Shutterstock | [リンク](https://aimetadatacleaner.com/blog/shutterstock-ai-content-policies-2026-guide) | [リンク](https://thecascadehub.com/selling-ai-generated-stock-images-2026/) | 投稿者からのAI生成画像は受け付けない。自社の生成機能によるものは扱う。 | ストックフォト | 米国 |
+| Alamy | [リンク](https://www.alamy.com/contributor/how-to-sell-images/guidelines-for-submitting-images/) | [リンク](https://1earthmedia.com/?p=54355) | AI生成画像は全て拒否し、削除する | ストックフォト | 英国 |
+| PIXTA | [リンク](https://pixta.co.jp/news/2075) | [リンク](https://webtan.impress.co.jp/n/2026/05/28/52719) | AI生成素材の受付と販売を2026年5月25日に終了。自作を著しく変えない補助的なAI利用は可 | ストックフォト | 日本 |
+| Newgrounds（Art Portal）・Fur Affinity | [リンク](https://www.newgrounds.com/wiki/help-information/terms-of-use/art-guidelines) | [リンク](https://www.furaffinity.net/journal/10321622) | Newgrounds（Art Portal）とFur AffinityがAI生成画像の投稿を禁止（2022年8〜9月）。Newgroundsは背景など一部の利用は可 | イラスト投稿 | 米国 |
+| TINAMI | [リンク](https://dic.pixiv.net/a/TINAMI) | [リンク](https://www.tinami.com/info/guideline/notes#ai) | AIイラストは画像素材に準じて扱い、作品の従の部分に限り使える。そのままの投稿は不可<br />著作権：AIイラスト（画像素材）の著作権が解決されていることを条件とする | イラスト投稿 | 日本 |
+| Xfolio（クロスフォリオ） | [リンク](https://xfolio.jp/portfolio/official/fan_community/7322) | [リンク](https://scrapbox.io/work4ai/%E5%90%84%E3%82%A4%E3%83%A9%E3%82%B9%E3%83%88%E6%8A%95%E7%A8%BF%E3%82%B5%E3%82%A4%E3%83%88%E3%81%AEAI%E4%BD%9C%E5%93%81%E3%81%AE%E5%AF%BE%E5%BF%9C) | AIで生成したコンテンツの掲載を禁止（2023年5月18日告知） | ポートフォリオ・作品販売・ファン支援 | 日本 |
+| Skeb | [リンク](https://medium.com/skeb-jp/renewal-e0ad2b0c5cec) | [リンク](https://www.animenewsnetwork.com/interest/2022-12-27/japanese-art-commission-platform-skeb-bans-ai-art/.193383) | イラストなど特定のジャンルで、生成AIで一部または全部を作ったデータの納品を禁止 | イラスト依頼（コミッション） | 日本 |
+| pixivリクエスト・pixivFANBOX | [リンク](https://www.pixiv.net/info.php?id=9554) | [リンク](https://official.fanbox.cc/posts/5932126) | pixivリクエストとpixivFANBOXで、AI生成作品のリクエスト募集とFANBOX取り扱いを当面禁止（2023年5月公表） | イラスト依頼・ファン支援 | 日本 |
+| Fantia | [リンク](https://spotlight.fantia.jp/news/ai_policy-2) | [リンク](https://spotlight.fantia.jp/news/ai-usage) | AI生成作品の取り扱いを一時停止（2023年5月）。 2026-01からタイトル・説明文・サムネイル等のAI生成は可、作品本体は不可。<br />著作権：2026年1月以降も第三者の肖像権、著作権、その他の知的財産権を侵害する態様でのAI利用は禁止 | クリエイター支援 | 日本 |
+| Ci-en | [リンク](https://info.eisys.co.jp/cien/b930b87fcd0a9653?locale=default) | [リンク](https://news.denfaminicogamer.jp/news/2305112a) | AIでの生成物を主体としたコンテンツの投稿禁止（2023年5月11日、15日更新） | クリエイター支援 | 日本 |
+| ココナラ | [リンク](https://help.coconala.com/hc/ja/articles/9517249749017) | [リンク](https://coconala.com/news/917) | AIで生成したイラストそのものを納品物とするサービスの出品を禁止<br />著作権：具体的な出品禁止として「知的財産権、著作権等を侵害するサービス」を掲げている | スキルマーケット | 日本 |
+| 警察小説新人賞（小学館） | [リンク](https://shosetsu-maru.com/pr/keisatsu-shosetsu/index.html) |  | AIの使用は禁止（第6回、2027-02-15締切） | 表彰（小説の新人賞） | 日本 |
+| 創作大賞（note×TALES） | [リンク](https://www.help-note.com/hc/ja/articles/17719684152345) | [リンク](https://koubo.jp/article/95206) | 制作の一部にAIを使うのは可。AIから出力された作品をそのまま応募することは「お控えください」<br />著作権：生成AIの出力は意図せず著作権に抵触する可能性があるため、本人が十分に確認するよう求める | 表彰（投稿サイトのコンテスト） | 日本 |
+| 千修イラスト&写真コンテスト | [リンク](https://www.senshu-g.co.jp/sustainability/lohas/) | [リンク](https://compe.japandesign.ne.jp/senshu-illustration-photo-2026/) | 生成AIで作り出した作品は応募不可 | 表彰（イラスト・写真） | 日本 |
+| 日本工学院×Wacom 高校生イラストコンテスト | [リンク](https://www.neec.ac.jp/contest/irakon2026) | [リンク](https://compe.japandesign.ne.jp/neec-koukousei-illust-2026/) | 生成系AIを使用した作品は応募不可（日本工学院主催、ワコム共催） | 表彰（イラスト） | 日本 |
+| 創形美術学校 高校生イラストコンテスト | [リンク](https://illustcontest.sokei.ac.jp/) | [リンク](https://compe.japandesign.ne.jp/sokei-illust-2026/) | 生成AIを使用した作品は選考対象外（一部でも使用した作品は応募不可）<br />著作権：同じ「選考対象外」の項目に、第三者の著作権等を侵害している場合（トレース、模倣、無断使用を含む）を挙げる | 表彰（イラスト） | 日本 |
+| CASIO×イラストAC イラストコンテスト（第1回） | [リンク](https://www.ac-illust.com/main/contest_casio/index.php) | [リンク](https://compe.japandesign.ne.jp/ac-illust-casio-2026/) | 生成AIを使用して作成したイラストでの応募は「ご遠慮ください」<br />著作権：同じ募集内容に、他者の作品を無断で応募するなど著作権違反となる行為は「絶対におやめください」 | 表彰（イラスト） | 日本 |
+| World Press Photo（世界報道写真コンテスト） | [リンク](https://www.worldpressphoto.org/news/2023/could-an-ai-image-win-our-contest) | [リンク](https://www.diyphotography.net/world-press-photo-contest-updates-rules-to-exclude-ai-generated-imagery/) | 完全な生成画像と生成AI編集(generative fill)を全部門で禁止（2023年11月20日） | 表彰（写真） | オランダ |
+| Sony World Photography Awards | [リンク](https://www.worldphoto.org/sony-world-photography-awards/single-image) | [リンク](https://www.digitalcameraworld.com/au/news/the-next-generation-of-photographers-shortlisted-in-student-and-youth-sony-world-photo-awards-2024) | コンピューターで生成されたコンテンツは応募作品の元にできない、程度を記載することで加工は可。<br />著作権：AIツールを使って作った素材で、第三者の著作権や肖像権を侵害するものは応募できない。 | 表彰（写真） | 英国 |
+| 東京カメラ部×FUJIFILM10選 Colors Like Film フォトコンテスト2025 | [リンク](https://xseries.tokyocameraclub.com/colorslikefilm2025/) |  | 生成系AIで過度に変更した作品や、存在しないものを生成して使った作品は応募不可<br />著作権：他サイトやSNSの画像を許可なく使うと著作権等の侵害にあたる可能性があると注意 | 表彰（写真） | 日本 |
+| pixiv（サービス共通利用規約・ガイドライン） | [リンク](https://www.pixiv.net/info.php?id=9640) | [リンク](https://www.watch.impress.co.jp/docs/news/1504986.html) | 投稿者本人の許諾を得ずに作品を学習データとして利用し、AI等のプログラムを用いて著しく似た作品を投稿したり、作風を再現するなどして学習元となった作品の投稿者に不利益が発生する行為は禁止 | イラスト投稿 | 日本 |
+| DeviantArt | [リンク](https://www.deviantart.com/team/journal/A-New-Standard-for-Opting-Out-of-AI-Datasets-934500371) | [リンク](https://rightstech.com/2023/07/deviantarts-decision-to-label-ai-images-sparks-vicious-debate-among-artists) | AIツールで作った作品かどうかの申告を投稿時に求める（2023年6月、報道）。全作品を、本人がオプトインしない限り第三者のAI学習用データセットに使えないものとして扱う | イラスト投稿 | 米国 |
+| BOOTH | [リンク](https://booth.pm/announcements/828) | [リンク](https://www.watch.impress.co.jp/docs/news/2032504.html) | 差別化されていない作品を大量に出すショップは検索から除外（2023年5月）。依拠性の高い商品や大量出品は強制非公開などの対象（2025-07）<br />著作権：著作権侵害の可能性を含む事例が繰り返し確認されやすいと指摘（2025-07） | 作品販売（マーケット） | 日本 |
+| メロンブックス（同人誌の委託） | [リンク](https://circle.melonbooks.co.jp/news/?news_id=689) | [リンク](https://scrapbox.io/work4ai/%E5%90%84%E3%82%A4%E3%83%A9%E3%82%B9%E3%83%88%E6%8A%95%E7%A8%BF%E3%82%B5%E3%82%A4%E3%83%88%E3%81%AEAI%E4%BD%9C%E5%93%81%E3%81%AE%E5%AF%BE%E5%BF%9C) | AIを利用した作品は、作品キーワード「AI生成作品」の設定が必須（2023-01） | 同人誌の委託販売 | 日本 |
+| LINE Creators Market | [リンク](https://help2.line.me/creators/ios/categoryId/20002312/3/pc?lang=ja) |  | 販売申請時に「AIの使用」の有無の選択を求め、購入ページに表示が入る<br />著作権：第三者の著作物や著名キャラクターなどを模倣した生成作品を用いたアイテムの申請・販売は禁止（「〇〇風」の表記も含む） | スタンプ等の販売 | 日本 |
+| DLsite | [リンク](https://cs-circle.dlsite.com/hc/ja/articles/14941627991321-AI%E7%94%9F%E6%88%90%E4%BD%9C%E5%93%81%E3%81%AE%E8%B2%A9%E5%A3%B2%E3%81%AB%E9%96%A2%E3%81%97%E3%81%A6) | [リンク](https://forest.watch.impress.co.jp/docs/news/1569791.html) | AI生成作品の販売を一時停止（2023年5月）。その後「AI生成フロア」で扱い、申請は月3作品までなどの制限を設ける | 同人作品販売 | 日本 |
+| FANZA同人 | [リンク](https://dojin.dmm.co.jp/help/ai_generation_rule) | [リンク](https://automaton-media.com/en/news/japanese-adult-manga-platform-tightens-restrictions-on-ai-generated-content-to-prevent-oversaturation-only-three-uploads-per-month-allowed/) | AI生成・一部AI生成・AI補助の区分を設ける。AI生成作品と、コミック・CG・動画の一部AI生成作品は、AI以外のフロア・ランキング・新着などに載せず、公開数を1オーナーあたり毎月3作品までとする | 同人作品販売 | 日本 |
+| Amazon KDP | [リンク](https://kdp.amazon.com/en_US/help/topic/G200672390) | [リンク](https://authorsguild.org/news/amazon-adds-to-kdp-generative-ai-policy-caps-daily-self-publishing-uploads/) | AI生成のテキスト・画像・翻訳を含む場合は申告が必要。AIによる支援は申告不要（2023年9月）<br />著作権：AI生成・AI支援の内容もガイドラインと知的財産権に沿うことを確認する責任は出版者にあるとする | 電子書籍の自己出版 | 米国 |
+| 小説家になろう | [リンク](https://syosetu.com/site/ai/) | [リンク](https://pc.watch.impress.co.jp/docs/news/2116384.html) | AI利用の状況（4区分）の設定を必須化（2026年6月）。全文をAIで生成した作品は禁止 | 小説投稿 | 日本 |
+| カクヨム | [リンク](https://kakuyomu.jp/info/entry/geneai_tag) | [リンク](https://kai-you.net/article/93923) | AIの利用の程度に応じた3つのタグを設け、通常は付与を推奨、コンテストでは必須（2025年11月） | 小説投稿 | 日本 |
+
+</details>  
+
+
+## 3. 次回予告
+robots.txtによる学習禁止が浸透してきており、EUや日本の透明性要件に応じた企業開示も始まった。  
+
+例えば、Amazonは各社のbotの最新の名称を把握し、網羅的に学習を拒否している。Amazonは、禁止対象のクローラの品揃えが豊富で、ロングテールに対応しており、無断学習禁止もプライム感があり、さすがである。  
+
+OpenAIはGoogleやAnthropicからの学習（クローリング）を名指しで拒否している。そのようなOpenAI等が使用するrobots.txtの記載ぶりは、学習されたくないという熱い想いに満ちあふれている。逆説的だが、無断学習を禁止したいサイトを構築する際に、OpenAIのrobots.txtから、無断学習禁止の熱い想いを学習できる。見習いたいものである。  
+
+robots.txtの記載の仕方により、検索のための複製は許諾するが、AI学習のための複製（クローリング、スクレイピング）は拒否できることが、グローバルに安定していく。つまり「作品をネットに公開することは学習を許諾すること」ではないことが、インターネットに接続されるグローバルな世界で確実となった。個々の規約も変化していくだろう。  
+
+EUの透明性要件に応じた企業開示では、各社は、CAPTCHA、有料（ペイウォール）、robots.txtを尊重しているかどうか、開示している。学習対象を自白した企業はなく、なぜかは分からないが、学習対象は引き続き隠されている。競争とは無関係な統計情報すら開示していない。よほど後ろめたいのだろう。この学習データ量の不透明さは、著作権侵害の損害額が見通せないという点で、AI事業者に投資する投資家にとっての金銭的リスクである。  
+
+robots.txtと、透明性要件の振り返りや、分析は、別稿とする。  
+
+以上  
